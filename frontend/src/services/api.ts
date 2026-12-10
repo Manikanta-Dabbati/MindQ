@@ -14,6 +14,9 @@ const api = axios.create({
 
 // Attach JWT to every request if present
 api.interceptors.request.use((config) => {
+  if (config.data instanceof FormData) {
+    config.headers.delete("Content-Type");
+  }
   const token = localStorage.getItem(TOKEN_KEY);
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;

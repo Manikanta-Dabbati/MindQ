@@ -4,6 +4,19 @@ MindQ turns study material into practice. Upload PDFs/DOCX or paste text into a 
 
 > **Sync Your Mind with AI**
 
+## Demo
+
+[Watch the PDF-to-quiz walkthrough](docs/demo/mindq-demo.mp4)
+
+![MindQ quiz results showing the score and answer review](docs/demo/mindq-results.png)
+
+1. Upload a study PDF to the Knowledge Vault.
+2. Open the saved material in AI Studio and generate five practice questions.
+3. Submit the quiz and review the score, correct answers, and explanations.
+4. Reload Quiz History and reopen the saved attempt.
+
+This walkthrough uses a sample Java Collections PDF and a local demo account. The React interface calls the Spring Boot API to process the PDF, generate questions with Groq, and score the submission. MySQL stores the attempt for later review.
+
 ## Feature Status
 
 **Implemented**
