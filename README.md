@@ -8,7 +8,7 @@ MindQ turns study material into practice. Upload PDFs/DOCX or paste text into a 
 
 [Watch the PDF-to-quiz walkthrough](docs/demo/mindq-demo.mp4)
 
-![MindQ quiz results showing the score and answer review](docs/demo/mindq-results.png)
+https://github.com/user-attachments/assets/1bff24f3-2e11-4ffc-9fa2-0365389ce7b0
 
 1. Upload a study PDF to the Knowledge Vault.
 2. Open the saved material in AI Studio and generate five practice questions.
