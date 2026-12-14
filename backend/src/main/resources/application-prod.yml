@@ -19,6 +19,9 @@ server:
   forward-headers-strategy: native
 
 app:
+  otp:
+    enabled: true
+    bypass-enabled: false
   jwt:
     # CRITICAL: JWT_SECRET must be set in production. App fails to start if missing.
     secret: ${JWT_SECRET}

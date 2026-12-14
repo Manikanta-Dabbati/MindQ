@@ -110,7 +110,7 @@ docker compose up -d --build
 
 ### Authentication in development
 - If `MAIL_USERNAME` is empty, OTPs are printed to the backend console; otherwise configure SMTP (`MAIL_*`) or use MailDev.
-- With `OTP_ENABLED=false` (the default) any 6-digit code is accepted for verification. The separate `OTP_BYPASS_ENABLED=true` flag enables development-only bypass endpoints. Keep both off in production.
+- Use the prod profile with verification enabled and development shortcuts disabled. Production startup rejects unsafe combinations. Keep development-only settings off any public host.
 
 ## Testing
 
