@@ -1,8 +1,16 @@
 # MindQ — AI-Powered Learning Platform
 
-MindQ turns study material into practice. Upload PDFs/DOCX or paste text into a Knowledge Vault, generate multiple-choice quizzes with AI (Groq), take practice, timed, or exam-style quizzes, review every answer with explanations, and track your progress with analytics.
+> **Sync Your Mind with AI** — turn PDFs, DOCX files, and study notes into validated AI quizzes, track weak concepts, and export branded study sheets.
 
-> **Sync Your Mind with AI**
+[![Java 21](https://img.shields.io/badge/Java-21-007396.svg?logo=openjdk&logoColor=white)](backend/pom.xml)
+[![Spring Boot 4.1](https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F.svg?logo=springboot&logoColor=white)](backend/pom.xml)
+[![React 18](https://img.shields.io/badge/React-18%20%2B%20TypeScript-61DAFB.svg?logo=react&logoColor=black)](frontend/package.json)
+[![MySQL 8](https://img.shields.io/badge/MySQL-8.0%20%2B%20Flyway-4479A1.svg?logo=mysql&logoColor=white)](backend/src/main/resources/db/migration)
+[![Backend Tests](https://img.shields.io/badge/Backend%20Tests-16%20Java%20Classes-success.svg)](backend/src/test/java)
+[![Frontend Tests](https://img.shields.io/badge/Vitest-10%20Passed-success.svg)](frontend/src)
+[![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF.svg?logo=githubactions&logoColor=white)](.github/workflows/ci.yml)
+
+MindQ turns study material into practice. Upload PDFs/DOCX or paste text into a Knowledge Vault, generate strictly validated multiple-choice quizzes with AI (Groq), take Practice, Timed, or Exam-style quizzes, review every answer with explanations, and track your progress with analytics.
 
 ## Demo
 
@@ -19,22 +27,32 @@ This walkthrough uses a sample Java Collections PDF and a local demo account. Th
 
 ## Feature Status
 
-**Implemented**
-- **Accounts** — registration with email OTP verification, password and OTP login, JWT access tokens with rotating refresh tokens, account lockout, password reset, logout on all devices
-- **Knowledge Vault** — PDF/DOCX upload with text extraction (Apache PDFBox / POI), text paste, search, 500 MB free storage quota
-- **MCQ generation** — 1–20 questions per set, Easy/Medium/Hard difficulty, selectable Groq models, retry with backoff, generation history with token/latency telemetry
-- **Quiz engine** — Practice / Timed / Exam modes, server-side scoring, per-question correct answers and explanations on review, attempt history
-- **Insights** — analytics overview (accuracy, study streak, topic performance, 7-day activity) and dashboard weak areas
-- **Retention** — branded PDF export (OpenPDF) and one-click save of any quiz back to the Vault
-- **Platform** — subscriptions with Razorpay checkout (disabled by default), admin panel, global search, light/dark/system theme, health endpoints, Flyway migrations, Docker deployment, CI
-
-**Backend implemented, UI coming soon** — Summarizer, Flashcards, Revision Notes
-
-**Planned** — adaptive quizzes targeting weak areas, plan-based entitlement enforcement, DOCX/JSON export, refunds and cancellation
+| Capability | Status | Notes |
+|---|---|---|
+| **Accounts & Security** | Implemented | Email OTP verification, password & OTP login, HS256 JWT + rotating refresh tokens with reuse detection, `tokenVersion` logout-all, account lockout, password reset, rate limiting |
+| **Knowledge Vault** | Implemented | PDF/DOCX extraction (Apache PDFBox / POI), text paste, search, storage tracking (500 MB free quota) |
+| **MCQ Generation (Groq)** | Implemented | 1–20 questions, Easy/Medium/Hard, selectable Groq models, strict JSON validation & retries, token/latency telemetry |
+| **Quiz Engine & Retention** | Implemented | Practice / Timed / Exam modes, server-side scoring, answer review + explanations, attempt history, OpenPDF export, save-to-vault |
+| **Insights & Admin** | Implemented | Accuracy, study streak, per-topic performance, 7-day activity, weak areas, global search, admin user/role management |
+| **Payments & Platform** | Implemented | Razorpay Orders + HMAC-SHA256 webhook verification (disabled by default), Flyway V1–V9, Docker Compose + Nginx + MailDev, GitHub Actions CI |
+| **Summarizer / Flashcards / Revision Notes** | Backend Only | Implemented in `AiToolController`/`AiToolService`; marked *"Coming Soon"* in `frontend/src/pages/AIStudio.tsx` |
+| **Plan Entitlements & Reasoning Effort** | Planned / Partial | `EntitlementService` limits are not yet enforced (config prefix mismatch: `mindq.storage` vs `app.storage`); UI `reasoningEffort` selector is not yet accepted by `GenerateMcqRequest` |
+| **Adaptive Quizzes, DOCX/JSON Export & Refunds** | Planned | Roadmap items |
 
 ## Architecture
 
 MindQ is a **modular monolith** with a single Spring Boot API and a React SPA.
+
+```mermaid
+flowchart LR
+    U["Desktop / Mobile Browser"] --> F["React 18 + TS SPA\n(Vite proxy / Nginx)"]
+    F -->|"/api/v1/*"| B["Spring Boot 4.1 API\n(JWT, OTP, Rate Limit)"]
+    B --> DB[("MySQL 8.0\nFlyway V1–V9")]
+    B --> DOC["PDFBox / POI\n& OpenPDF"]
+    B --> AI["Groq API\n(Pluggable AIProvider)"]
+    B --> PAY["Razorpay Orders\n& Webhooks (Optional)"]
+    B --> MAIL["SMTP / MailDev"]
+```
 
 | Layer | Stack |
 |---|---|
@@ -73,13 +91,14 @@ mvn spring-boot:run
 - Swagger UI (non-production profiles): `http://localhost:8080/swagger-ui.html`
 - Flyway migrations run automatically on startup; plans and AI models are seeded automatically.
 
-### 3. Run the frontend
+### 3. Run the frontend (Desktop + LAN)
 ```bash
 cd frontend
 npm install
+# Desktop + phones/tablets on same Wi-Fi/Hotspot (vite.config.ts enables host: true):
 npm run dev
 ```
-App at `http://localhost:5173` (proxies `/api` to `:8080`).
+App at `http://localhost:5173` (or `http://<your-PC-LAN-IP>:5173` on mobile) — proxies `/api` to `:8080`.
 
 ### Docker
 ```bash
@@ -96,10 +115,16 @@ docker compose up -d --build
 ## Testing
 
 ```bash
-cd backend  && mvn test        # requires a reachable MySQL instance
-cd frontend && npm test        # Vitest unit tests
+cd backend  && mvn test        # 16 Java test classes (requires reachable MySQL)
+cd frontend && npm test        # Vitest unit tests (10 passed)
 cd frontend && npx playwright install && npm run test:e2e   # Playwright E2E (chromium)
 ```
+
+## Documentation
+
+Full product, architecture, API, database, security, AI, testing, and deployment docs live in [`docs/`](docs/):
+- `01-product-definition.md` · `02-architecture.md` · `03-api.md` · `04-database.md` · `05-authentication-security.md` · `06-ai.md`
+- `07-knowledge-vault.md` · `08-quiz.md` · `09-subscriptions-payments.md` · `10-frontend.md` · `11-testing.md` · `12-deployment.md`
 
 ## CI
 
