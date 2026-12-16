@@ -4,7 +4,7 @@
 
 Turn study PDFs into scored quizzes with Spring Boot, React and MySQL.
 
-[View demonstration](https://manikanta-dabbati.github.io/mr-j3-portfolio/#MindQ) · [Engineering notes](docs/portfolio/CASE-STUDY.md) · [Implementation](backend/src/main/java/com/mindq/mcq/service/McqService.java)
+[View demonstration](https://manikanta-dabbati.github.io/#MindQ) · [Engineering notes](docs/portfolio/CASE-STUDY.md) · [Implementation](backend/src/main/java/com/mindq/mcq/service/McqService.java)
 
 ![MindQ application screen](docs/portfolio/result.png)
 
